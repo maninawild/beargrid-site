@@ -67,13 +67,11 @@ function ModernFooter({ locale }: { locale: Locale }) {
   return (
     <footer className="company-footer">
       <div><Link className="company-brand" href={isNl ? "/nl" : "/"} aria-label={isNl ? "Bear Grid homepagina" : "Bear Grid home"}><Image className="company-logo-horizontal" src="/brand/logo-light.svg" alt="" aria-hidden="true" width={234} height={61} unoptimized /><Image className="company-logo-mark" src="/brand/bear-grid-mark-inverse.svg" alt="" aria-hidden="true" width={231} height={264} unoptimized /><span className="sr-only">{isNl ? "Bear Grid homepagina" : "Bear Grid home"}</span></Link><p>{isNl ? "Strategie. Engineering. Uitvoering." : "Strategy. Engineering. Execution."}</p></div>
-      <address className="footer-company-details">
+      <div className="footer-company-details">
         <strong>Bear Grid Holding B.V.</strong>
-        <span>Galileistraat 33</span>
-        <span>3029 AL Rotterdam</span>
-        <span>The Netherlands</span>
+        <span>{isNl ? "Rotterdam · Tel Aviv · Den Haag · Boston" : "Rotterdam · Tel Aviv · The Hague · Boston"}</span>
         <span className="footer-registration"><span>KvK:</span> 83732373</span>
-      </address>
+      </div>
       <div className="footer-links">
         <Link href={isNl ? "/nl/expertise" : "/expertise"}>Expertise</Link>
         <Link href={isNl ? "/nl/investors" : "/investors"}>{isNl ? "Investeerders" : "Investors"}</Link>
