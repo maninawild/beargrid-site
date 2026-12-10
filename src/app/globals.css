@@ -461,11 +461,16 @@ img { max-width: 100%; height: auto; }
   word-break: normal;
 }
 
-html[lang="nl-NL"] .company-main h1,
-html[lang="nl-NL"] .company-main h2,
-html[lang="nl-NL"] .company-main h3,
-html[lang="nl-NL"] .company-main p {
+[lang="nl-NL"] .company-main h1,
+[lang="nl-NL"] .company-main h2,
+[lang="nl-NL"] .company-main h3,
+[lang="nl-NL"] .company-main p {
   hyphens: auto;
+}
+
+html[lang="nl-NL"] .not-found-en,
+html[lang="en"] .not-found-nl {
+  display: none;
 }
 
 .company-nav,

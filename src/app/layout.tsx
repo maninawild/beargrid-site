@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { Suspense } from "react";
 import { Inter, Roboto_Mono } from "next/font/google";
 import { SiteShell } from "@/components/SiteShell";
@@ -28,7 +27,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Bear Grid | Independent R&D Consultancy", description: "Independent technology assessment, R&D strategy, venture validation and innovation partnership support.", images: ["/brand/og-logo.png"] },
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const locale = (await headers()).get("x-bear-grid-locale") === "nl-NL" ? "nl-NL" : "en";
-  return <html lang={locale} className={`${inter.variable} ${mono.variable} h-full antialiased`}><body className="flex min-h-full flex-col"><Suspense><SiteShell>{children}</SiteShell></Suspense></body></html>;
+const documentLanguageScript = `document.documentElement.lang = location.pathname === "/nl" || location.pathname.startsWith("/nl/") ? "nl-NL" : "en";`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" className={`${inter.variable} ${mono.variable} h-full antialiased`}><head><script dangerouslySetInnerHTML={{ __html: documentLanguageScript }} /></head><body className="flex min-h-full flex-col"><Suspense><SiteShell>{children}</SiteShell></Suspense></body></html>;
 }

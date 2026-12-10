@@ -94,7 +94,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const locale: Locale = pathname === "/nl" || pathname.startsWith("/nl/") ? "nl" : "en";
   const basePath = locale === "nl" ? (pathname === "/nl" ? "/" : pathname.slice(3)) : pathname;
-  if (modernPaths.has(basePath)) return <><OrganizationStructuredData locale={locale} /><ModernHeader locale={locale} /><div className="flex-1">{children}</div><ModernFooter locale={locale} /><CookieConsent locale={locale} /><WhatsAppButton locale={locale} /></>;
+  if (modernPaths.has(basePath)) return <><OrganizationStructuredData locale={locale} /><ModernHeader locale={locale} /><div className="flex-1" lang={locale === "nl" ? "nl-NL" : "en"}>{children}</div><ModernFooter locale={locale} /><CookieConsent locale={locale} /><WhatsAppButton locale={locale} /></>;
   return <div lang="en" className="contents"><div className="legacy-return"><Link href="/">Preserved original platform · Return to current Bear Grid</Link></div><Header /><div className="flex-1">{children}</div><Footer /><WhatsAppButton locale="en" /></div>;
 }
 
