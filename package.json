@@ -3,12 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prebuild": "npm run test:cost-guard",
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "playwright test",
-    "indexnow": "node scripts/submit-indexnow.mjs"
+    "indexnow": "node scripts/submit-indexnow.mjs",
+    "test:cost-guard": "node scripts/assert-static-public-rendering.mjs"
   },
   "dependencies": {
     "next": "16.2.10",
