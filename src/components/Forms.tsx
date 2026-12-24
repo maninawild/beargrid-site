@@ -1,21 +1,22 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useContext, useRef, useState } from "react";
+import { attributionFields, budgets, openBudget, services } from "@/data/enquiry";
+import { ContactQuery } from "@/components/ContactQuery";
 import type { Locale } from "@/i18n";
 
 type State = { status: "idle" | "loading" | "success" | "error"; message: string };
 
-const options = {
-  en: ["Technology Assessment", "R&D Strategy", "Venture Validation", "Innovation Partnerships", "Strategy & Complex Problem Solving", "Sales Systems", "AI Automation", "Digital Products & Websites", "Executive Advisory", "Venture Team Assembly", "Other"],
-  nl: ["Technologiebeoordeling", "R&D-strategie", "Validatie van nieuwe ondernemingen", "Innovatiepartnerschappen", "Strategie & complexe vraagstukken", "Verkoopsystemen", "AI-automatisering", "Digitale producten & websites", "Advies aan directie en bestuur", "Samenstellen van ventureteams", "Anders"],
-};
-
-export function ContactForm({ initialNeed = "", locale = "en" }: { initialNeed?: string; locale?: Locale }) {
+export function ContactForm({ locale = "en" }: { locale?: Locale }) {
   const isNl = locale === "nl";
   const [state, setState] = useState<State>({ status: "idle", message: "" });
   const [startedAt] = useState(() => Date.now());
   const sending = useRef(false);
-  const [need, setNeed] = useState(initialNeed);
+  const params = new URLSearchParams(useContext(ContactQuery));
+  const selected = services.find((pair) => pair.includes(params.get("service") ?? ""));
+  const advisory = params.get("intent") === "investor" ? services.find(([en]) => en === "Executive Advisory") : undefined;
+  const initialNeed = (selected ?? advisory)?.[isNl ? 1 : 0];
+  const [need, setNeed] = useState<string>();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,7 +27,7 @@ export function ContactForm({ initialNeed = "", locale = "en" }: { initialNeed?:
     setState({ status: "loading", message: "" });
     const params = new URLSearchParams(window.location.search);
     const attribution = Object.fromEntries(
-      ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "intent", "service"]
+      attributionFields
         .map((key) => [key, params.get(key)?.slice(0, 200)])
         .filter((entry): entry is [string, string] => Boolean(entry[1])),
     );
@@ -42,18 +43,22 @@ export function ContactForm({ initialNeed = "", locale = "en" }: { initialNeed?:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json()) as { message?: string };
-      if (!response.ok) throw new Error(data.message || (isNl ? "Controleer het formulier en probeer het opnieuw." : "Please check the form and try again."));
+      const data = await response.json().catch(() => null) as { message?: string } | null;
+      if (!response.ok || !data?.message) {
+        setState({ status: "error", message: data?.message || (isNl ? "Uw gegevens zijn bewaard op deze pagina. Probeer het opnieuw." : "Your details are still on this page. Please try again.") });
+        sending.current = false;
+        return;
+      }
       setState({ status: "success", message: data.message || (isNl ? "Bedankt. Uw projectgegevens zijn verzonden." : "Thank you. Your project details have been sent.") });
-    } catch (error) {
-      setState({ status: "error", message: error instanceof Error ? error.message : (isNl ? "We konden uw bericht niet verzenden. Probeer het opnieuw." : "We could not send your message. Please try again.") });
+    } catch {
+      setState({ status: "error", message: isNl ? "Controleer uw internetverbinding en probeer het opnieuw." : "Check your internet connection and try again." });
       sending.current = false;
     }
   }
 
   if (state.status === "success") {
     return (
-      <div className="form-success" role="status" aria-live="polite">
+      <div className="form-success" role="status" aria-live="polite" tabIndex={-1} ref={(el) => { el?.focus(); }}>
         <span>{isNl ? "Bericht ontvangen" : "Message received"}</span>
         <h2>{isNl ? "Bedankt." : "Thank you."}</h2>
         <p>{isNl ? "We hebben uw aanvraag ontvangen en nemen binnenkort contact met u op." : "We have received your enquiry and will contact you shortly."}</p>
@@ -65,7 +70,12 @@ export function ContactForm({ initialNeed = "", locale = "en" }: { initialNeed?:
   }
 
   return (
-    <form onSubmit={onSubmit} className="contact-form" aria-describedby="contact-form-note">
+    <form method="post" onSubmit={onSubmit} className="contact-form" aria-describedby="contact-form-note">
+      <noscript>
+        <style>{".contact-form > :not(noscript) { display: none; }"}</style>
+        <p>{isNl ? "Zonder JavaScript kunt u ons e-mailen." : "With JavaScript disabled, please email us."}</p>
+        <a className="text-link" href="mailto:office@beargridsolutions.com">office@beargridsolutions.com</a>
+      </noscript>
       <p id="contact-form-note">{isNl ? "Zeven korte vragen. Alle velden zijn verplicht." : "Seven short questions. All fields are required."}</p>
       <label>
         {isNl ? "Naam" : "Name"}
@@ -77,24 +87,22 @@ export function ContactForm({ initialNeed = "", locale = "en" }: { initialNeed?:
       </label>
       <label>
         {isNl ? "Waarmee kunnen we u helpen?" : "What do you need help with?"}
-        <select required name="need" value={need} onChange={(event) => setNeed(event.target.value)}>
+        <select required name="need" value={need ?? initialNeed ?? ""} onChange={(event) => setNeed(event.target.value)}>
           <option value="">{isNl ? "Maak een keuze" : "Select one"}</option>
-          {options[locale].map((option) => <option key={option}>{option}</option>)}
+          {services.map(([en, nl]) => <option key={en}>{isNl ? nl : en}</option>)}
         </select>
       </label>
       <label>
         {isNl ? "Beschrijf uw vraagstuk" : "Describe your challenge"}
-        <textarea required name="message" rows={5} minLength={20} maxLength={2000} />
+        <span aria-hidden="true" id="message-hint">{isNl ? "Minimaal 20 tekens" : "At least 20 characters"}</span>
+        <textarea required name="message" aria-describedby="message-hint" rows={5} minLength={20} maxLength={2000} />
       </label>
       <label>
         Budget
         <select required name="budget" defaultValue="">
           <option value="" disabled>{isNl ? "Maak een keuze" : "Select one"}</option>
-          <option>&lt; €5k</option>
-          <option>€5–20k</option>
-          <option>€20–100k</option>
-          <option>€100k+</option>
-          <option>{isNl ? "Nog niet bepaald" : "Not sure"}</option>
+          {budgets.map((budget) => <option key={budget}>{budget}</option>)}
+          <option>{openBudget[isNl ? 1 : 0]}</option>
         </select>
       </label>
       <label>

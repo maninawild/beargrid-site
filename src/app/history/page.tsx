@@ -103,6 +103,7 @@ export default function HistoryPage() {
         <div>
           <Eyebrow>CURRENT COMPANY</Eyebrow>
           <h2>Have a technical or venture decision to make?</h2>
+          <Link className="text-link" href="/expertise">Explore current R&amp;D services →</Link>
           <Link className="company-button dark" href="/contact?intent=project">Discuss your project</Link>
         </div>
       </section>

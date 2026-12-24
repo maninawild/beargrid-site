@@ -113,8 +113,8 @@ export const companyContent: CompanyContent = {
   labels: {
     consultancy: "NETHERLANDS-BASED INDEPENDENT R&D CONSULTANCY",
     verbs: "Solve · Build · Improve · Deliver",
-    headline: "Independent R&D consultancy for difficult technology and venture decisions.",
-    introduction: "Bear Grid helps founders, innovation teams, investors and institutions assess technology, shape R&D strategy, validate ventures and build effective partnerships. We turn unclear problems into decisions, plans, systems and products.",
+    headline: "Independent R&D consultancy for technology decisions.",
+    introduction: "We help founders, investors and innovation teams decide whether a technology works, whether customers need it and what to build next.",
     contact: "Let's Talk",
     positioning: "Positioning", strategy: "Strategy", execution: "Execution", answers: "Straight answers",
     problemsEyebrow: "01 / PROBLEMS WE SOLVE", problemsTitle: "Fix what is slowing the business down.",

@@ -13,6 +13,7 @@ const aliases: Record<string, string> = {
 
 function resolve(slug?: string[]) {
   if (!slug?.length) return pages.home;
+  if (slug.length !== 1 || slug[0] === "contacts") return undefined;
   if (slug[0] === "home") return legacyHomePage;
   return getPageBySlug(aliases[slug[0]] ?? slug[0]);
 }

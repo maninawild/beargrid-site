@@ -5,7 +5,7 @@ import { baseUrl } from "@/data/site";
 import { localizedAlternatesFor } from "@/i18n";
 
 export const metadata: Metadata = {
-  title: "Contact | Bear Grid",
+  title: "Contact opnemen | Bear Grid",
   description: "Vertel Bear Grid welk bedrijfs- of technologievraagstuk u wilt oplossen.",
   alternates: localizedAlternatesFor("nl", "/contact"),
   openGraph: {
@@ -26,32 +26,7 @@ export const metadata: Metadata = {
   },
 };
 
-const allowedServices = [
-  "Technologiebeoordeling",
-  "R&D-strategie",
-  "Validatie van nieuwe ondernemingen",
-  "Innovatiepartnerschappen",
-  "Strategie & complexe vraagstukken",
-  "Verkoopsystemen",
-  "AI-automatisering",
-  "Digitale producten & websites",
-  "Advies aan directie en bestuur",
-  "Samenstellen van ventureteams",
-];
-
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ service?: string | string[]; intent?: string | string[] }>;
-}) {
-  const query = await searchParams;
-  const requestedService = typeof query.service === "string" ? query.service : "";
-  const initialNeed = allowedServices.includes(requestedService)
-    ? requestedService
-    : query.intent === "investor"
-      ? "Advies aan directie en bestuur"
-      : "";
-
+export default function ContactPage() {
   return (
     <main className="company-main inner-company-page contact-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -68,8 +43,11 @@ export default async function ContactPage({
           <Eyebrow>NEEM CONTACT OP</Eyebrow>
           <h1>Waarmee kunnen we u helpen?</h1>
           <p>Geef ons de korte versie. We beoordelen uw aanvraag en reageren binnen twee werkdagen.</p>
+          <a className="contact-alternative" href="https://wa.me/message/4OIGQ3FHUZQSD1" target="_blank" rel="noopener noreferrer">
+            Liever via WhatsApp? <span aria-hidden="true">↗</span>
+          </a>
         </div>
-        <ContactForm initialNeed={initialNeed} locale="nl" />
+        <ContactForm locale="nl" />
       </section>
     </main>
   );

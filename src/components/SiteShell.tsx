@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ContactQuery, ContactQueryProvider } from "@/components/ContactQuery";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -18,16 +19,15 @@ const nav = {
 
 function equivalentPath(pathname: string, locale: Locale) {
   const basePath = pathname === "/nl" ? "/" : pathname.replace(/^\/nl(?=\/)/, "");
-  if (!modernPaths.has(basePath)) return locale === "nl" ? "/nl" : "/";
+  if (basePath === "/brand-assets-review" || !modernPaths.has(basePath)) return locale === "nl" ? "/nl" : "/";
   return locale === "nl" ? (basePath === "/" ? "/nl" : `/nl${basePath}`) : basePath;
 }
 
 function LanguageLinks({ locale, pathname }: { locale: Locale; pathname: string }) {
-  const searchParams = useSearchParams();
-  const query = pathname.endsWith("/contact") ? searchParams.toString() : "";
+  const query = useContext(ContactQuery);
   const href = (target: Locale) => `${equivalentPath(pathname, target)}${query ? `?${query}` : ""}`;
   return (
-    <div className="language-switcher" aria-label={locale === "nl" ? "Taal kiezen" : "Choose language"}>
+    <div className="language-switcher" role="group" aria-label={locale === "nl" ? "Taal kiezen" : "Choose language"}>
       <a href={href("en")} hrefLang="en" lang="en" aria-current={locale === "en" ? "page" : undefined}>EN</a>
       <a href={href("nl")} hrefLang="nl-NL" lang="nl-NL" aria-current={locale === "nl" ? "page" : undefined}>NL</a>
     </div>
@@ -36,28 +36,42 @@ function LanguageLinks({ locale, pathname }: { locale: Locale; pathname: string 
 
 function ModernHeader({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   useEffect(() => {
-    const escape = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
-  }, []);
+  }, [open]);
   const labels = locale === "nl"
     ? { navigation: "Bedrijfsnavigatie", open: "Bedrijfsnavigatie openen", close: "Bedrijfsnavigatie sluiten", mobile: "Mobiele bedrijfsnavigatie" }
     : { navigation: "Company navigation", open: "Open company navigation", close: "Close company navigation", mobile: "Company mobile navigation" };
   return (
-    <header className="company-header">
+    <header className="company-header" onBlur={(event) => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <div className="company-header-inner">
         <Link className="company-brand" href={locale === "nl" ? "/nl" : "/"} aria-label={locale === "nl" ? "Bear Grid homepagina" : "Bear Grid home"}>
-          <Image className="company-logo-horizontal" src="/brand/bear-grid-logo-horizontal.svg" alt="" aria-hidden="true" width={234} height={61} priority unoptimized />
-          <Image className="company-logo-mark" src="/brand/bear-grid-mark.svg" alt="" aria-hidden="true" width={231} height={264} priority unoptimized />
+          <picture>
+            <source media="(max-width: 340px)" srcSet="/brand/bear-grid-mark.svg" />
+            <Image className="company-logo-horizontal" src="/brand/bear-grid-logo-horizontal.svg" alt="" width={234} height={61} loading="eager" unoptimized />
+          </picture>
           <span className="sr-only">{locale === "nl" ? "Bear Grid homepagina" : "Bear Grid home"}</span>
         </Link>
-        <nav className="company-nav" aria-label={labels.navigation}>{nav[locale].map(([label, href]) => <Link className={pathname === href ? "active" : ""} href={href} key={label}>{label}</Link>)}</nav>
+        <nav className="company-nav" aria-label={labels.navigation}>{nav[locale].map(([label, href]) => <Link className={pathname === href ? "active" : ""} aria-current={pathname === href ? "page" : undefined} href={href} key={label}>{label}</Link>)}</nav>
         <LanguageLinks locale={locale} pathname={pathname} />
-        <button className="company-menu-button" type="button" aria-label={open ? labels.close : labels.open} aria-expanded={open} aria-controls="company-mobile-nav" onClick={() => setOpen((value) => !value)}><span /><span /></button>
+        {pathname !== nav[locale][4][1] && (
+          <Link className="mobile-contact" href={nav[locale][4][1]}>{nav[locale][4][0]}</Link>
+        )}
+        <button ref={menuButton} className="company-menu-button" type="button" aria-label={open ? labels.close : labels.open} aria-expanded={open} aria-controls={open ? "company-mobile-nav" : undefined} onClick={() => setOpen((value) => !value)}><span /><span /></button>
       </div>
-      {open ? <nav className="company-mobile-nav" id="company-mobile-nav" aria-label={labels.mobile}>{nav[locale].map(([label, href]) => <Link href={href} key={label} onClick={() => setOpen(false)}>{label}</Link>)}<LanguageLinks locale={locale} pathname={pathname} /></nav> : null}
+      {open ? <nav className="company-mobile-nav" id="company-mobile-nav" aria-label={labels.mobile}>{nav[locale].map(([label, href]) => <Link href={href} key={label} aria-current={pathname === href ? "page" : undefined} onClick={() => setOpen(false)}>{label}</Link>)}<LanguageLinks locale={locale} pathname={pathname} /></nav> : null}
     </header>
   );
 }
@@ -66,7 +80,7 @@ function ModernFooter({ locale }: { locale: Locale }) {
   const isNl = locale === "nl";
   return (
     <footer className="company-footer">
-      <div><Link className="company-brand" href={isNl ? "/nl" : "/"} aria-label={isNl ? "Bear Grid homepagina" : "Bear Grid home"}><Image className="company-logo-horizontal" src="/brand/logo-light.svg" alt="" aria-hidden="true" width={234} height={61} unoptimized /><Image className="company-logo-mark" src="/brand/bear-grid-mark-inverse.svg" alt="" aria-hidden="true" width={231} height={264} unoptimized /><span className="sr-only">{isNl ? "Bear Grid homepagina" : "Bear Grid home"}</span></Link><p>{isNl ? "Strategie. Engineering. Uitvoering." : "Strategy. Engineering. Execution."}</p></div>
+      <div><Link className="company-brand" href={isNl ? "/nl" : "/"} aria-label={isNl ? "Bear Grid homepagina" : "Bear Grid home"}><Image className="company-logo-horizontal" src="/brand/logo-light.svg" alt="" aria-hidden="true" width={234} height={61} unoptimized /><span className="sr-only">{isNl ? "Bear Grid homepagina" : "Bear Grid home"}</span></Link><p>{isNl ? "Strategie. Engineering. Uitvoering." : "Strategy. Engineering. Execution."}</p></div>
       <div className="footer-company-details">
         <strong>Bear Grid Holding B.V.</strong>
         <span>{isNl ? "Rotterdam · Tel Aviv · Den Haag · Boston" : "Rotterdam · Tel Aviv · The Hague · Boston"}</span>
@@ -90,11 +104,29 @@ function ModernFooter({ locale }: { locale: Locale }) {
   );
 }
 
+export function SiteDocument({ className, children }: { className: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  return <html lang={/^\/nl(\/|$)/.test(pathname) ? "nl-NL" : "en"} className={className}>{children}</html>;
+}
+
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const locale: Locale = pathname === "/nl" || pathname.startsWith("/nl/") ? "nl" : "en";
   const basePath = locale === "nl" ? (pathname === "/nl" ? "/" : pathname.slice(3)) : pathname;
-  if (modernPaths.has(basePath)) return <><OrganizationStructuredData locale={locale} /><ModernHeader locale={locale} /><div className="flex-1" lang={locale === "nl" ? "nl-NL" : "en"}>{children}</div><ModernFooter locale={locale} /><CookieConsent locale={locale} /><WhatsAppButton locale={locale} /></>;
+  if (modernPaths.has(basePath)) {
+    const content = (
+      <>
+        <OrganizationStructuredData locale={locale} />
+        <a className="skip-link" href="#main-content">{locale === "nl" ? "Naar inhoud" : "Skip to content"}</a>
+        <ModernHeader locale={locale} />
+        <div id="main-content" tabIndex={-1} className="flex-1">{children}</div>
+        <ModernFooter locale={locale} />
+        <CookieConsent locale={locale} />
+        {basePath !== "/contact" && <WhatsAppButton locale={locale} />}
+      </>
+    );
+    return basePath === "/contact" ? <ContactQueryProvider>{content}</ContactQueryProvider> : content;
+  }
   return <div lang="en" className="contents"><div className="legacy-return"><Link href="/">Preserved original platform · Return to current Bear Grid</Link></div><Header /><div className="flex-1">{children}</div><Footer /><WhatsAppButton locale="en" /></div>;
 }
 

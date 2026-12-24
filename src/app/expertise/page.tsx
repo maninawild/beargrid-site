@@ -82,7 +82,7 @@ export default function ExpertisePage() {
               <h3>{service.title}</h3>
               <p>{service.body}</p>
               <Link className="service-cta" href={`/contact?service=${encodeURIComponent(service.title)}`}>
-                Discuss this decision <span aria-hidden="true">→</span>
+                Discuss this decision <span className="sr-only"> — {service.title}</span><span aria-hidden="true">→</span>
               </Link>
             </article>
           ))}

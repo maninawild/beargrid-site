@@ -85,6 +85,9 @@ export default function InvestorsPage() {
             execution, and may introduce carefully selected opportunities when an
             investor&apos;s expertise, mandate and time horizon are relevant.
           </p>
+          <Link className="text-link" href="/expertise">
+            Review technology assessment and venture validation →
+          </Link>
           <Link className="text-link" href="/contact?intent=investor">
             Let&apos;s Talk →
           </Link>

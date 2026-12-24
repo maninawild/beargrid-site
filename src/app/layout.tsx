@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Inter, Roboto_Mono } from "next/font/google";
-import { SiteShell } from "@/components/SiteShell";
+import { SiteDocument, SiteShell } from "@/components/SiteShell";
 import { baseUrl } from "@/data/site";
 import "./globals.css";
 import "./legal.css";
@@ -27,8 +26,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Bear Grid | Independent R&D Consultancy", description: "Independent technology assessment, R&D strategy, venture validation and innovation partnership support.", images: ["/brand/og-logo.png"] },
 };
 
-const documentLanguageScript = `document.documentElement.lang = location.pathname === "/nl" || location.pathname.startsWith("/nl/") ? "nl-NL" : "en";`;
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${inter.variable} ${mono.variable} h-full antialiased`}><head><script dangerouslySetInnerHTML={{ __html: documentLanguageScript }} /></head><body className="flex min-h-full flex-col"><Suspense><SiteShell>{children}</SiteShell></Suspense></body></html>;
+  return (
+    <SiteDocument className={`${inter.variable} ${mono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <SiteShell>{children}</SiteShell>
+      </body>
+    </SiteDocument>
+  );
 }

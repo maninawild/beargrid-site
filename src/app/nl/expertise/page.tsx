@@ -34,7 +34,7 @@ export default function ExpertisePage() {
     "@context": "https://schema.org",
     "@graph": [...rAndDServices, ...services].map((service) => ({
       "@type": "Service",
-      "@id": `/nl/expertise#service-${service.number}-${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+      "@id": `${baseUrl}/nl/expertise#service-${service.number}-${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
       name: service.title,
       description: service.body,
       url: baseUrl + "/nl/expertise",
@@ -82,7 +82,7 @@ export default function ExpertisePage() {
               <h3>{service.title}</h3>
               <p>{service.body}</p>
               <Link className="service-cta" href={`/nl/contact?service=${encodeURIComponent(service.title)}`}>
-                Bespreek dit besluit <span aria-hidden="true">→</span>
+                Bespreek dit besluit <span className="sr-only"> — {service.title}</span><span aria-hidden="true">→</span>
               </Link>
             </article>
           ))}

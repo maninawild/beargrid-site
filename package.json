@@ -15,10 +15,10 @@
     "brand:check": "node scripts/generate-brand-assets.mjs --check && node scripts/assert-private-brand-kit.mjs"
   },
   "dependencies": {
-    "next": "16.2.10",
-    "nodemailer": "^9.0.3",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "next": "16.5.3",
+    "nodemailer": "11.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
@@ -28,7 +28,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.5.3",
     "pixelmatch": "^7.2.0",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4",

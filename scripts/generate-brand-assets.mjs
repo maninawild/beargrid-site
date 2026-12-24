@@ -32,15 +32,27 @@ async function output(path, contents) {
   const expected = Buffer.from(contents);
   if (check) {
     const actual = await readFile(resolve(path));
-    assert.ok(actual.equals(expected), path + " drifted. Run npm run brand:generate.");
+    const message = path + " drifted. Run npm run brand:generate.";
+    if (path.endsWith(".png") && !actual.equals(expected)) {
+      // PNG compression may vary between libvips builds. Require identical dimensions and RGBA pixels.
+      const decode = (bytes) => sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const [stored, rendered] = await Promise.all([decode(actual), decode(expected)]);
+      assert.ok(stored.info.width === rendered.info.width && stored.info.height === rendered.info.height &&
+        stored.data.equals(rendered.data) && (await sharp(actual).metadata()).format === "png", message);
+    } else {
+      assert.ok(actual.equals(expected), message);
+    }
+    return actual;
   } else {
     await writeFile(resolve(path), expected);
+    return expected;
   }
 }
 
 async function asset(key, name, width, height, format, contents, label) {
-  await output("public/brand/" + name, contents);
+  const bytes = await output("public/brand/" + name, contents);
   outputs[key] = { url: "/brand/" + name, width, height, format, label };
+  return bytes;
 }
 
 const png = async (svg) => sharp(Buffer.from(svg)).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
@@ -76,8 +88,8 @@ await asset("favicon", "favicon.svg", 288, 288, "svg", square(288, .90, { autoTh
 const icoFrames = [];
 for (const size of [16, 32, 48]) {
   const bytes = await png(square(size, .90));
-  icoFrames.push({ size, bytes });
-  await asset("favicon" + size, "favicon-" + size + "x" + size + ".png", size, size, "png", bytes, "Browser icon · " + size + " px");
+  const verified = await asset("favicon" + size, "favicon-" + size + "x" + size + ".png", size, size, "png", bytes, "Browser icon · " + size + " px");
+  icoFrames.push({ size, bytes: verified });
 }
 
 const directory = Buffer.alloc(6 + 16 * icoFrames.length);

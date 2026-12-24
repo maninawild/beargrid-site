@@ -32,7 +32,7 @@ export default function Home() {
         "@context": "https://schema.org",
         "@graph": [...rAndDServices, ...services].map((service) => ({
           "@type": "Service",
-          "@id": `/nl/expertise#service-${service.number}-${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+          "@id": `${baseUrl}/nl/expertise#service-${service.number}-${service.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
           name: service.title,
           description: service.body,
           url: baseUrl + "/nl/expertise",

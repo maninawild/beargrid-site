@@ -44,7 +44,7 @@ export function ServiceGridTemplate({ content, compact = false }: { content: Com
         <article key={service.number}>
           <span>{service.number}</span><h3>{service.title}</h3><p>{service.body}</p>
           <Link className="service-cta" href={`${prefix}/contact?service=${encodeURIComponent(service.title)}`}>
-            {content.labels.serviceCta} <span aria-hidden="true">→</span>
+            {content.labels.serviceCta} <span className="sr-only"> — {service.title}</span><span aria-hidden="true">→</span>
           </Link>
         </article>
       ))}
@@ -59,7 +59,18 @@ export function CompanyHomeTemplate({ content }: { content: CompanyContent }) {
     <main className="company-main">
       <section className="new-hero">
         <div className="new-hero-top"><Eyebrow>{l.consultancy}</Eyebrow><span>{l.verbs}</span></div>
-        <div className="new-hero-copy"><h1>{l.headline}</h1><div><p>{l.introduction}</p><div className="company-actions"><Link className="company-button dark" href={`${prefix}/contact`}>{l.contact}</Link></div></div></div>
+        <div className="new-hero-copy">
+          <h1>{l.headline}</h1>
+          <div>
+            <p>{l.introduction}</p>
+            <div className="company-actions">
+              <Link className="company-button dark" href={`${prefix}/contact`}>{l.contact} <span aria-hidden="true">→</span></Link>
+              <a className="hero-expertise" href="#expertise">
+                {content.locale === "nl" ? "Bekijk diensten" : "Explore services"} <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
       <section className="positioning-strip" aria-label={l.positioning}><strong>{l.strategy}</strong><span>Engineering</span><span>{l.execution}</span><span>{l.answers}</span></section>
       <section className="metrics-section" aria-label={content.locale === "nl" ? "Bedrijfsgegevens" : "Company metrics"}>
@@ -77,6 +88,27 @@ export function CompanyHomeTemplate({ content }: { content: CompanyContent }) {
         <div className="problem-list">{content.problems.map((problem, index) => <article key={problem}><span>0{index + 1}</span><p>{problem}</p></article>)}</div>
       </section>
       <section className="company-section home-services" id="expertise">
+        <div className="section-heading">
+          <Eyebrow>{content.locale === "nl" ? "ONAFHANKELIJKE R&D-DIENSTEN" : "INDEPENDENT R&D SERVICES"}</Eyebrow>
+          <h2>{content.locale === "nl" ? "Meer zekerheid vóór de volgende investering of technische beslissing." : "More certainty before the next investment or technical decision."}</h2>
+        </div>
+        <div className="service-grid compact">
+          {content.rAndDServices.map((service) => (
+            <article key={service.number}>
+              <span>{service.number}</span>
+              <h3>{service.title}</h3>
+              <p>{service.body}</p>
+              <Link className="service-cta" href={`${prefix}/contact?service=${encodeURIComponent(service.title)}`}>
+                {content.locale === "nl" ? "Bespreek dit besluit" : "Discuss this decision"} <span className="sr-only"> — {service.title}</span><span aria-hidden="true">→</span>
+              </Link>
+            </article>
+          ))}
+        </div>
+        <Link className="text-link" href={`${prefix}/expertise`}>
+          {content.locale === "nl" ? "Bekijk alle R&D-diensten en werkwijze →" : "Explore all R&D services and how we work →"}
+        </Link>
+      </section>
+      <section className="company-section home-services">
         <div className="section-heading"><Eyebrow>{l.servicesEyebrow}</Eyebrow><h2>{l.servicesTitle}</h2></div>
         <ServiceGridTemplate content={content} compact />
       </section>

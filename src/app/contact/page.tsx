@@ -26,32 +26,7 @@ export const metadata: Metadata = {
   },
 };
 
-const allowedServices = [
-  "Technology Assessment",
-  "R&D Strategy",
-  "Venture Validation",
-  "Innovation Partnerships",
-  "Strategy & Complex Problem Solving",
-  "Sales Systems",
-  "AI Automation",
-  "Digital Products & Websites",
-  "Executive Advisory",
-  "Venture Team Assembly",
-];
-
-export default async function ContactPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ service?: string | string[]; intent?: string | string[] }>;
-}) {
-  const query = await searchParams;
-  const requestedService = typeof query.service === "string" ? query.service : "";
-  const initialNeed = allowedServices.includes(requestedService)
-    ? requestedService
-    : query.intent === "investor"
-      ? "Executive Advisory"
-      : "";
-
+export default function ContactPage() {
   return (
     <main className="company-main inner-company-page contact-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
@@ -68,8 +43,11 @@ export default async function ContactPage({
           <Eyebrow>LET&apos;S TALK</Eyebrow>
           <h1>What do you need help with?</h1>
           <p>Give us the short version. We will review it and reply within two business days.</p>
+          <a className="contact-alternative" href="https://wa.me/message/4OIGQ3FHUZQSD1" target="_blank" rel="noopener noreferrer">
+            Prefer WhatsApp? <span aria-hidden="true">↗</span>
+          </a>
         </div>
-        <ContactForm initialNeed={initialNeed} />
+        <ContactForm />
       </section>
     </main>
   );

@@ -41,7 +41,7 @@ export default function HistoryPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "AboutPage",
-        "@id": `/nl/history#about`,
+        "@id": `${baseUrl}/nl/history#about`,
         name: "Geschiedenis van Bear Grid",
         url: baseUrl + "/nl/history",
         description: metadata.description,
@@ -103,6 +103,7 @@ export default function HistoryPage() {
         <div>
           <Eyebrow>HUIDIGE BEDRIJF</Eyebrow>
           <h2>Moet u een technisch of ondernemingsbesluit nemen?</h2>
+          <Link className="text-link" href="/nl/expertise">Bekijk de huidige R&amp;D-diensten →</Link>
           <Link className="company-button dark" href="/nl/contact?intent=project">Bespreek uw project</Link>
         </div>
       </section>

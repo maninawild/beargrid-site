@@ -107,9 +107,8 @@ test("homepage trust metrics and company footer details are complete", async ({ 
 
   const companyDetails = page.locator(".footer-company-details");
   await expect(companyDetails).toContainText("Bear Grid Holding B.V.");
-  await expect(companyDetails).toContainText("Galileistraat 33");
-  await expect(companyDetails).toContainText("3029 AL Rotterdam");
-  await expect(companyDetails).toContainText("The Netherlands");
+  await expect(companyDetails).toContainText("Rotterdam · Tel Aviv · The Hague · Boston");
+  await expect(companyDetails).not.toContainText("Galileistraat 33");
   await expect(companyDetails).toContainText("KvK: 83732373");
   await expect(page.locator(".footer-legal").getByRole("link", { name: "Legal notice" })).toHaveAttribute("href", "/legal");
   await expect(page.locator(".footer-legal").getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
@@ -137,7 +136,7 @@ test("homepage ecosystem logos are local, visible and linked", async ({ page, re
     const image = card.locator("img");
     await expect(image).toBeVisible();
     expect(decodeURIComponent((await image.getAttribute("src")) ?? "")).toContain(src);
-    expect(await image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     expect((await request.get(src)).status()).toBe(200);
   }
 });
@@ -378,7 +377,8 @@ test("history preserves the approved narrative and current actions", async ({ pa
   await page.goto("/history");
   await expect(page.getByText("Bear Grid was founded in Israel in 2019", { exact: false })).toBeVisible();
   await expect(page.getByText("began building its Dutch operations in 2021", { exact: false })).toBeVisible();
-  await expect(page.getByText("did not reach product-market fit in 2023", { exact: false })).toBeVisible();
+  await expect(page.getByText("adoption did not justify further scaling", { exact: false })).toBeVisible();
+  await expect(page.getByText("Since 2024, Bear Grid has focused", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "Original Bear Grid Platform" }).first()).toHaveAttribute("href", "/history/original-platform");
   await expect(page.getByRole("link", { name: "Discuss your project" })).toHaveAttribute("href", "/contact?intent=project");
 });
@@ -450,4 +450,84 @@ brandReviewTest("approved brand asset review is noindex, responsive and complete
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/brand-assets-review");
+});
+
+test("every sitemap URL delivers its content, language and metadata without JavaScript", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => new URL(match[1]));
+  expect(urls.length).toBeGreaterThanOrEqual(27);
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  for (const { pathname, origin } of urls) {
+    expect(origin).toBe("https://beargridsolutions.com");
+    const result = await request.get(pathname, { maxRedirects: 0 });
+    expect(result.status(), pathname).toBe(200);
+    const html = (await result.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    expect(html.match(/<main\b/g), pathname).toHaveLength(1);
+    expect(html.match(/<h1\b/g), pathname).toHaveLength(1);
+    expect(html, pathname).toContain(`<html lang="${pathname.startsWith("/nl") ? "nl-NL" : "en"}"`);
+    expect(html, pathname).toContain(`rel="canonical" href="${origin}${pathname === "/" ? "" : pathname}"`);
+    expect(html, pathname).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    expect(title, pathname).toBeTruthy();
+    expect(description, pathname).toBeTruthy();
+    titles.add(title!);
+    descriptions.add(description!);
+  }
+  expect(titles.size).toBe(urls.length);
+  expect(descriptions.size).toBe(urls.length);
+  expect((await request.get("/history/original-platform/home/extra")).status()).toBe(404);
+});
+
+test("mobile visitors can reach a service and keep the selection across languages", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/nl");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".new-hero .company-button")).toBeInViewport({ ratio: 1 });
+  await page.locator(".hero-expertise").click();
+  await expect(page).toHaveURL(/#expertise$/);
+  await page.locator("#expertise .service-cta").first().click();
+  await expect(page.locator('[name="need"]')).toHaveValue("Technologiebeoordeling");
+  await page.locator(".company-menu-button").click();
+  await page.locator('.company-mobile-nav a[hreflang="en"]').click();
+  await expect(page.locator('[name="need"]')).toHaveValue("Technology Assessment");
+  await page.goto("/nl/contact?intent=investor");
+  await expect(page.locator('[name="need"]')).toHaveValue("Advies aan directie en bestuur");
+});
+
+test("contact choices and form errors remain usable with storage blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Unavailable", "SecurityError"); } });
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/api/contact", (route) => route.abort());
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Reject optional cookies" }).click();
+  await expect(page.locator(".cookie-panel")).toHaveCount(0);
+  await page.locator('[name="name"]').fill("QA");
+  await page.locator('[name="company"]').fill("QA");
+  await page.locator('[name="need"]').selectOption("AI Automation");
+  await page.locator('[name="message"]').fill("A project for the local test only");
+  await page.locator('[name="budget"]').selectOption("Not sure");
+  await page.locator('[name="timeline"]').fill("Next month");
+  await page.locator('[name="email"]').fill("qa@example.test");
+  await page.locator(".contact-form button").click();
+  await expect(page.locator(".form-error")).toContainText("internet connection");
+  await expect(page.locator('[name="message"]')).toHaveValue("A project for the local test only");
+  await expect(page.locator(".contact-form button")).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test("browser policy and local form validation reject unsupported input before mail delivery", async ({ request, baseURL }) => {
+  const headers = (await request.get("/")).headers();
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["x-powered-by"]).toBeUndefined();
+  if (!baseURL || !["127.0.0.1", "localhost"].includes(new URL(baseURL).hostname)) return;
+  expect((await request.post("/api/jobs")).status()).toBe(410);
+  expect((await request.post("/api/contact", { data: "unsupported" })).status()).toBe(415);
+  expect((await request.post("/api/contact", { data: { name: "A".repeat(25000) } })).status()).toBe(413);
+  expect((await request.post("/api/contact", { data: { startedAt: Date.now() - 5000 } })).status()).toBe(400);
 });

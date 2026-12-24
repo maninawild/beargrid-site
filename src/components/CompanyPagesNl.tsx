@@ -111,10 +111,10 @@ export const companyContent: CompanyContent = {
   audiences,
   faqs,
   labels: {
-    consultancy: "IN NEDERLAND GEVESTIGD ONAFHANKELIJK R&D-ADVIESBUREAU",
+    consultancy: "R&D-ADVIES UIT NEDERLAND",
     verbs: "Oplossen · Bouwen · Verbeteren · Opleveren",
-    headline: "Onafhankelijk R&D-adviesbureau voor complexe technologie- en ondernemingsbeslissingen.",
-    introduction: "Bear Grid helpt oprichters, innovatieteams, investeerders en instellingen bij technologiebeoordeling, R&D-strategie, validatie van nieuwe ondernemingen en effectieve innovatiepartnerschappen. We zetten onduidelijke vraagstukken om in besluiten, plannen, systemen en producten.",
+    headline: "Onafhankelijk R&D-adviesbureau voor nieuwe technologie.",
+    introduction: "We helpen oprichters, investeerders en teams bepalen of de technologie werkt, of er vraag naar is en wat de volgende stap is.",
     contact: "Neem contact op",
     positioning: "Positionering", strategy: "Strategie", execution: "Uitvoering", answers: "Duidelijke antwoorden",
     problemsEyebrow: "01 / VRAAGSTUKKEN DIE WE OPLOSSEN", problemsTitle: "Pak aan wat de organisatie vertraagt.",

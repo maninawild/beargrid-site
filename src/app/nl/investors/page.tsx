@@ -85,6 +85,9 @@ export default function InvestorsPage() {
             en kan zorgvuldig geselecteerde kansen introduceren wanneer de expertise,
             het mandaat en de tijdshorizon van een investeerder aansluiten.
           </p>
+          <Link className="text-link" href="/nl/expertise">
+            Lees meer over technologiebeoordeling en venturevalidatie →
+          </Link>
           <Link className="text-link" href="/nl/contact?intent=investor">
             Neem contact op →
           </Link>
