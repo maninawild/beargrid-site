@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "npm run test:cost-guard",
+    "prebuild": "npm run test:cost-guard && npm run brand:check",
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "playwright test",
     "indexnow": "node scripts/submit-indexnow.mjs",
-    "test:cost-guard": "node scripts/assert-static-public-rendering.mjs"
+    "test:cost-guard": "node scripts/assert-static-public-rendering.mjs",
+    "brand:generate": "node scripts/generate-brand-assets.mjs && node scripts/generate-approved-brand-assets.mjs",
+    "brand:check": "node scripts/generate-brand-assets.mjs --check && node scripts/assert-private-brand-kit.mjs"
   },
   "dependencies": {
     "next": "16.2.10",

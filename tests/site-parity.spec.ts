@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { brandReviewTest } from "./brand-review-fixture";
 
 const routes = [
   "/",
@@ -388,7 +389,7 @@ test("404 provides a recovery action", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
 });
 
-test("approved brand asset review is noindex, responsive and complete", async ({ page, request }) => {
+brandReviewTest("approved brand asset review is noindex, responsive and complete", async ({ page, request }) => {
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 768, height: 1024 },
@@ -444,8 +445,8 @@ test("approved brand asset review is noindex, responsive and complete", async ({
   const archiveMark = await (await request.get("/legacy-brand/bear-grid-logo.png")).body();
   expect(archiveMark.equals(approvedMark)).toBe(false);
   expect(await (await request.get("/history/original-platform")).text()).toContain("%2Flegacy-brand%2Fbear-grid-logo.png");
-  await expect(page.getByRole("link", { name: "Download the complete kit (ZIP)" }))
-    .toHaveAttribute("href", "/brand-assets/bear-grid-brand-kit.zip");
+  await expect(page.getByRole("link", { name: "Download the complete brand kit (ZIP)" }))
+    .toHaveAttribute("href", "/brand-assets-review/kit");
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/brand-assets-review");

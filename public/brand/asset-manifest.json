@@ -1,0 +1,217 @@
+{
+  "identity": "Bear Grid — hexagonal bear",
+  "status": "approved-production",
+  "palette": {
+    "ink": "#171717",
+    "paper": "#F7F6F2"
+  },
+  "master": {
+    "path": "docs/branding/master/bear-grid-mark.svg",
+    "sha256": "27e2c8557cbc58dcb235eaa52c3c676f74ecfdd9d1fe8d190a7b2ae19da74038"
+  },
+  "wordmark": {
+    "path": "docs/branding/master/bear-grid-wordmark.svg",
+    "sha256": "42173cec36e9bbb122e43adfce5fa0d7f2569adb9a9f9254d27dc7fff8460e30"
+  },
+  "assets": {
+    "mark": {
+      "url": "/brand/bear-grid-mark.svg",
+      "width": 231,
+      "height": 264,
+      "format": "svg",
+      "label": "Mark · light backgrounds · SVG"
+    },
+    "markPng": {
+      "url": "/brand/bear-grid-mark.png",
+      "width": 693,
+      "height": 792,
+      "format": "png",
+      "label": "Mark · light backgrounds · PNG"
+    },
+    "markInverse": {
+      "url": "/brand/bear-grid-mark-inverse.svg",
+      "width": 231,
+      "height": 264,
+      "format": "svg",
+      "label": "Mark · dark backgrounds · SVG"
+    },
+    "markInversePng": {
+      "url": "/brand/bear-grid-mark-inverse.png",
+      "width": 693,
+      "height": 792,
+      "format": "png",
+      "label": "Mark · dark backgrounds · PNG"
+    },
+    "horizontal": {
+      "url": "/brand/bear-grid-logo-horizontal.svg",
+      "width": 234,
+      "height": 61,
+      "format": "svg",
+      "label": "Horizontal lockup · light backgrounds · SVG"
+    },
+    "horizontalPng": {
+      "url": "/brand/bear-grid-logo-horizontal.png",
+      "width": 702,
+      "height": 183,
+      "format": "png",
+      "label": "Horizontal lockup · light backgrounds · PNG"
+    },
+    "horizontalInverse": {
+      "url": "/brand/logo-light.svg",
+      "width": 234,
+      "height": 61,
+      "format": "svg",
+      "label": "Horizontal lockup · dark backgrounds · SVG"
+    },
+    "horizontalInversePng": {
+      "url": "/brand/logo-light.png",
+      "width": 702,
+      "height": 183,
+      "format": "png",
+      "label": "Horizontal lockup · dark backgrounds · PNG"
+    },
+    "stacked": {
+      "url": "/brand/bear-grid-logo-stacked.svg",
+      "width": 446,
+      "height": 356,
+      "format": "svg",
+      "label": "Stacked lockup · light backgrounds · SVG"
+    },
+    "stackedPng": {
+      "url": "/brand/bear-grid-logo-stacked.png",
+      "width": 1338,
+      "height": 1068,
+      "format": "png",
+      "label": "Stacked lockup · light backgrounds · PNG"
+    },
+    "stackedInverse": {
+      "url": "/brand/bear-grid-logo-stacked-inverse.svg",
+      "width": 446,
+      "height": 356,
+      "format": "svg",
+      "label": "Stacked lockup · dark backgrounds · SVG"
+    },
+    "stackedInversePng": {
+      "url": "/brand/bear-grid-logo-stacked-inverse.png",
+      "width": 1338,
+      "height": 1068,
+      "format": "png",
+      "label": "Stacked lockup · dark backgrounds · PNG"
+    },
+    "wordmark": {
+      "url": "/brand/bear-grid-wordmark.svg",
+      "width": 446,
+      "height": 58,
+      "format": "svg",
+      "label": "Wordmark · light backgrounds · SVG"
+    },
+    "wordmarkPng": {
+      "url": "/brand/bear-grid-wordmark.png",
+      "width": 1338,
+      "height": 174,
+      "format": "png",
+      "label": "Wordmark · light backgrounds · PNG"
+    },
+    "wordmarkInverse": {
+      "url": "/brand/bear-grid-wordmark-inverse.svg",
+      "width": 446,
+      "height": 58,
+      "format": "svg",
+      "label": "Wordmark · dark backgrounds · SVG"
+    },
+    "wordmarkInversePng": {
+      "url": "/brand/bear-grid-wordmark-inverse.png",
+      "width": 1338,
+      "height": 174,
+      "format": "png",
+      "label": "Wordmark · dark backgrounds · PNG"
+    },
+    "favicon": {
+      "url": "/brand/favicon.svg",
+      "width": 288,
+      "height": 288,
+      "format": "svg",
+      "label": "Browser icon · SVG"
+    },
+    "favicon16": {
+      "url": "/brand/favicon-16x16.png",
+      "width": 16,
+      "height": 16,
+      "format": "png",
+      "label": "Browser icon · 16 px"
+    },
+    "favicon32": {
+      "url": "/brand/favicon-32x32.png",
+      "width": 32,
+      "height": 32,
+      "format": "png",
+      "label": "Browser icon · 32 px"
+    },
+    "favicon48": {
+      "url": "/brand/favicon-48x48.png",
+      "width": 48,
+      "height": 48,
+      "format": "png",
+      "label": "Browser icon · 48 px"
+    },
+    "ico": {
+      "url": "/favicon.ico",
+      "format": "ico",
+      "sizes": [
+        16,
+        32,
+        48
+      ],
+      "label": "Browser icon · ICO"
+    },
+    "apple": {
+      "url": "/brand/apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "format": "png",
+      "label": "Apple touch icon"
+    },
+    "app192": {
+      "url": "/brand/android-chrome-192x192.png",
+      "width": 192,
+      "height": 192,
+      "format": "png",
+      "label": "App icon · 192 px"
+    },
+    "app512": {
+      "url": "/brand/android-chrome-512x512.png",
+      "width": 512,
+      "height": 512,
+      "format": "png",
+      "label": "App icon · 512 px"
+    },
+    "maskable": {
+      "url": "/brand/maskable-icon-512.png",
+      "width": 512,
+      "height": 512,
+      "format": "png",
+      "label": "Maskable app icon"
+    },
+    "organization": {
+      "url": "/brand/organization-logo.png",
+      "width": 512,
+      "height": 512,
+      "format": "png",
+      "label": "Organization logo"
+    },
+    "openGraph": {
+      "url": "/brand/social-og.png",
+      "width": 1200,
+      "height": 630,
+      "format": "png",
+      "label": "Open Graph preview"
+    },
+    "twitter": {
+      "url": "/brand/social-x.png",
+      "width": 1200,
+      "height": 600,
+      "format": "png",
+      "label": "X preview"
+    }
+  }
+}

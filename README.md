@@ -22,9 +22,9 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Bear Grid logo kit
 
-Share [Bear Grid Brand Kit (ZIP)](public/brand-assets/bear-grid-brand-kit.zip) or [download it from the live site](https://beargridsolutions.com/brand-assets/bear-grid-brand-kit.zip). The approved SVG masters live in `public/brand/`. The shareable exports live in `public/brand-assets/`, and `public/logos/bear-grid-logo.png` is the current transparent symbol.
+The [private brand gallery](https://beargridsolutions.com/brand-assets-review) contains the complete kit. On the existing production project, configure `BEAR_GRID_BRAND_REVIEW_PASSWORD` as a server-only Secret using a random 32-byte base64url value. The sign-in username is `beargrid`. The gallery stays closed if the secret is absent. Public site artwork and the separate partner badges remain publicly served.
 
-After changing an approved master, run `node scripts/generate-brand-raster-assets.mjs` followed by `node scripts/generate-approved-brand-assets.mjs`. The artwork in `public/legacy-brand/` is for the original platform archive.
+The approved SVG masters live in `docs/branding/master/`. Run `npm run brand:generate` after any master change to refresh site assets and the private ZIP. The artwork in `public/legacy-brand/` is for the original platform archive.
 
 ## Learn More
 

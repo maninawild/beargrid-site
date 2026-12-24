@@ -5,7 +5,7 @@
     "ink": "#171717",
     "paper": "#F7F6F2"
   },
-  "archive": "/brand-assets/bear-grid-brand-kit.zip",
+  "archive": "/brand-assets-review/kit",
   "files": [
     "README.md",
     "apple-touch-icon.png",
@@ -28,6 +28,7 @@
     "bear-grid-wordmark.svg",
     "favicon-16x16.png",
     "favicon-32x32.png",
+    "favicon-48x48.png",
     "favicon.ico",
     "icon-192.png",
     "icon-512.png",
@@ -46,6 +47,7 @@
     "og-investors-nl.png",
     "og-investors.png",
     "og-logo.png",
+    "organization-logo.png",
     "twitter-default-nl.png",
     "twitter-default.png"
   ]

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/brand-assets-review/kit": ["./private/brand-review/bear-grid-brand-kit.zip"],
+  },
   async redirects() {
     return [
       {
@@ -15,6 +18,7 @@ const nextConfig: NextConfig = {
         destination: "https://beargridsolutions.com/:path*",
         permanent: true,
       },
+      { source: "/brand-assets/bear-grid-brand-kit.zip", destination: "/brand-assets-review/kit", permanent: false },
       { source: "/services", destination: "/expertise", permanent: true },
       { source: "/bear-grid-device", destination: "/history/original-platform/bear-device", permanent: true },
       { source: "/copy-of-bear-device", destination: "/history/original-platform/bear-grid-platform", permanent: true },

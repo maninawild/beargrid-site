@@ -7,6 +7,7 @@ import sharp from "sharp";
 const publicDir = path.resolve("public");
 const brandDir = path.join(publicDir, "brand");
 const outputDir = path.join(publicDir, "brand-assets");
+const privateKitDir = path.resolve("private/brand-review");
 const paper = "#F7F6F2";
 const ink = "#171717";
 
@@ -70,9 +71,12 @@ const siteAssets = [
   ["favicon.svg", "icon.svg"],
   ["favicon-16x16.png", "favicon-16x16.png"],
   ["favicon-32x32.png", "favicon-32x32.png"],
+  ["favicon-48x48.png", "favicon-48x48.png"],
+  ["organization-logo.png", "organization-logo.png"],
   ["apple-touch-icon.png", "apple-touch-icon.png"],
   ["android-chrome-192x192.png", "icon-192.png"],
   ["android-chrome-512x512.png", "icon-512.png"],
+  ["maskable-icon-512.png", "maskable-icon-512.png"],
   ["og-logo.png", "og-logo.png"],
 ];
 for (const [source, target] of siteAssets) {
@@ -91,15 +95,11 @@ for (const [source, target] of [
 }
 
 function placedMark(x, y, width, height) {
-  return markSvg.replace("<svg ", `<svg x="${x}" y="${y}" width="${width}" height="${height}" `);
+  return markSvg.replace(/<svg [^>]+>/, (root) => {
+    const artworkRoot = root.replace(/ (?:width|height)="[^"]*"/g, "");
+    return artworkRoot.replace("<svg ", `<svg x="${x}" y="${y}" width="${width}" height="${height}" `);
+  });
 }
-
-const maskableIcon = svgDocument(
-  512,
-  512,
-  `<rect width="512" height="512" fill="${paper}"/>${placedMark(106, 106, 300, 300)}`,
-);
-await raster(maskableIcon, "maskable-icon-512.png", 512, 512);
 
 function socialSvg(title, descriptor, width = 1200, height = 630, country = "NETHERLANDS") {
   return svgDocument(
@@ -129,7 +129,6 @@ const files = [
   ...logos.flatMap(([name]) => [`${name}.svg`, `${name}.png`]),
   ...siteAssets.map(([, target]) => target),
   "favicon.ico",
-  "maskable-icon-512.png",
   ...pages.map(([slug]) => `og-${slug}.png`),
   ...dutchPages.map(([slug]) => `og-${slug}-nl.png`),
   "twitter-default.png",
@@ -140,7 +139,7 @@ const manifest = {
   source: "/brand/bear-grid-mark.svg",
   identity: "Approved Bear Grid shield and wordmark",
   palette: { ink, paper },
-  archive: `/brand-assets/${zipName}`,
+  archive: "/brand-assets-review/kit",
   files,
 };
 await fs.writeFile(path.join(outputDir, "asset-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -158,7 +157,8 @@ try {
     cwd: zipDir,
     env: { ...process.env, TZ: "UTC" },
   });
-  await fs.copyFile(zipPath, path.join(outputDir, zipName));
+  await fs.mkdir(privateKitDir, { recursive: true });
+  await fs.copyFile(zipPath, path.join(privateKitDir, zipName));
 } finally {
   await fs.rm(zipDir, { recursive: true, force: true });
 }
