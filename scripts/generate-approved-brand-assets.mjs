@@ -1,9 +1,12 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 
-const sourcePath = path.resolve("public/logos/bear-grid-logo.png");
-const outputDir = path.resolve("public/brand-assets");
+const publicDir = path.resolve("public");
+const brandDir = path.join(publicDir, "brand");
+const outputDir = path.join(publicDir, "brand-assets");
 const paper = "#F7F6F2";
 const ink = "#171717";
 
@@ -30,91 +33,80 @@ const escapeXml = (value) =>
 const svgDocument = (width, height, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>`;
 
-const embeddedImage = (buffer, x, y, width, height) =>
-  `<image href="data:image/png;base64,${buffer.toString("base64")}" x="${x}" y="${y}" width="${width}" height="${height}"/>`;
-
-async function raster(svgText, filename, width, height) {
-  await sharp(Buffer.from(svgText))
-    .resize(width, height, { fit: "contain" })
+async function raster(svgText, filename, width, height, background = "#00000000") {
+  await sharp(Buffer.from(svgText), { density: 288 })
+    .resize(width, height, { fit: "contain", background })
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toFile(path.join(outputDir, filename));
 }
 
-async function writeIco(filename, pngFiles) {
-  const images = await Promise.all(pngFiles.map((file) => fs.readFile(path.join(outputDir, file))));
-  const header = Buffer.alloc(6);
-  header.writeUInt16LE(0, 0);
-  header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(images.length, 4);
-  const entries = Buffer.alloc(16 * images.length);
-  let offset = 6 + entries.length;
-  images.forEach((image, index) => {
-    const size = Number(pngFiles[index].match(/\d+/)?.[0] ?? 32);
-    const at = index * 16;
-    entries.writeUInt8(size, at);
-    entries.writeUInt8(size, at + 1);
-    entries.writeUInt8(0, at + 2);
-    entries.writeUInt8(0, at + 3);
-    entries.writeUInt16LE(1, at + 4);
-    entries.writeUInt16LE(32, at + 6);
-    entries.writeUInt32LE(image.length, at + 8);
-    entries.writeUInt32LE(offset, at + 12);
-    offset += image.length;
-  });
-  await fs.writeFile(path.join(outputDir, filename), Buffer.concat([header, entries, ...images]));
-}
-
 await fs.mkdir(outputDir, { recursive: true });
 
-const source = await fs.readFile(sourcePath);
-const whiteMark = await sharp(source).negate({ alpha: false }).png({ compressionLevel: 9 }).toBuffer();
+const markSvg = await fs.readFile(path.join(brandDir, "bear-grid-mark.svg"), "utf8");
+const inverseMark = await fs.readFile(path.join(brandDir, "bear-grid-mark-inverse.svg"), "utf8");
+const horizontal = await fs.readFile(path.join(brandDir, "bear-grid-logo-horizontal.svg"), "utf8");
+const inverseHorizontal = await fs.readFile(path.join(brandDir, "logo-light.svg"), "utf8");
+const stacked = await fs.readFile(path.join(brandDir, "bear-grid-logo-stacked.svg"), "utf8");
+const wordmark = await fs.readFile(path.join(brandDir, "bear-grid-wordmark.svg"), "utf8");
 
-await fs.copyFile(sourcePath, path.join(outputDir, "bear-grid-logo-mark.png"));
-await fs.copyFile(sourcePath, path.join(outputDir, "bear-grid-logo-black.png"));
-await fs.writeFile(path.join(outputDir, "bear-grid-logo-white.png"), whiteMark);
+const logos = [
+  ["bear-grid-logo-horizontal", horizontal, 1872, 488],
+  ["bear-grid-logo-horizontal-light", inverseHorizontal, 1872, 488],
+  ["bear-grid-logo-stacked", stacked, 1784, 1424],
+  ["bear-grid-logo-stacked-light", stacked.replace(`color="${ink}"`, `color="${paper}"`), 1784, 1424],
+  ["bear-grid-logo-mark", markSvg, 924, 1056],
+  ["bear-grid-logo-black", markSvg, 924, 1056],
+  ["bear-grid-logo-white", inverseMark, 924, 1056],
+  ["bear-grid-wordmark", wordmark, 1784, 232],
+];
 
-const markSvg = svgDocument(270, 236, embeddedImage(source, 0, 0, 270, 236));
-const whiteMarkSvg = svgDocument(270, 236, embeddedImage(whiteMark, 0, 0, 270, 236));
-await fs.writeFile(path.join(outputDir, "bear-grid-logo-mark.svg"), markSvg);
-await fs.writeFile(path.join(outputDir, "bear-grid-logo-black.svg"), markSvg);
-await fs.writeFile(path.join(outputDir, "bear-grid-logo-white.svg"), whiteMarkSvg);
+for (const [name, artwork, width, height] of logos) {
+  await fs.writeFile(path.join(outputDir, `${name}.svg`), artwork);
+  await raster(artwork, `${name}.png`, width, height);
+}
+await fs.copyFile(path.join(outputDir, "bear-grid-logo-mark.png"), path.join(publicDir, "logos/bear-grid-logo.png"));
 
-const horizontalSvg = svgDocument(
-  1000,
-  236,
-  `${embeddedImage(source, 0, 0, 270, 236)}
-   <text x="330" y="147" fill="${ink}" font-family="Inter,Arial,Helvetica,sans-serif" font-size="88" font-weight="700" letter-spacing="4">BEAR GRID</text>`,
-);
-await fs.writeFile(path.join(outputDir, "bear-grid-logo-horizontal.svg"), horizontalSvg);
-await raster(horizontalSvg, "bear-grid-logo-horizontal.png", 1000, 236);
+const siteAssets = [
+  ["favicon.svg", "icon.svg"],
+  ["favicon-16x16.png", "favicon-16x16.png"],
+  ["favicon-32x32.png", "favicon-32x32.png"],
+  ["apple-touch-icon.png", "apple-touch-icon.png"],
+  ["android-chrome-192x192.png", "icon-192.png"],
+  ["android-chrome-512x512.png", "icon-512.png"],
+  ["og-logo.png", "og-logo.png"],
+];
+for (const [source, target] of siteAssets) {
+  await fs.copyFile(path.join(brandDir, source), path.join(outputDir, target));
+}
+await fs.copyFile(path.resolve("src/app/favicon.ico"), path.join(outputDir, "favicon.ico"));
 
-function iconSvg(size, safePadding) {
-  const markWidth = size - safePadding * 2;
-  const markHeight = Math.round(markWidth * (236 / 270));
-  const x = safePadding;
-  const y = Math.round((size - markHeight) / 2);
-  return svgDocument(
-    size,
-    size,
-    `<rect width="${size}" height="${size}" fill="${paper}"/>${embeddedImage(source, x, y, markWidth, markHeight)}`,
-  );
+for (const [source, target] of [
+  ["icon.svg", "icon.svg"],
+  ["icon-192.png", "icon-192.png"],
+  ["icon-512.png", "icon-512.png"],
+  ["apple-touch-icon.png", "apple-touch-icon.png"],
+  ["og-logo.png", "og.png"],
+]) {
+  await fs.copyFile(path.join(outputDir, source), path.join(publicDir, target));
 }
 
-await raster(iconSvg(16, 2), "favicon-16x16.png", 16, 16);
-await raster(iconSvg(32, 4), "favicon-32x32.png", 32, 32);
-await writeIco("favicon.ico", ["favicon-16x16.png", "favicon-32x32.png"]);
-await fs.writeFile(path.join(outputDir, "icon.svg"), iconSvg(512, 64));
-await raster(iconSvg(180, 24), "apple-touch-icon.png", 180, 180);
-await raster(iconSvg(192, 26), "icon-192.png", 192, 192);
-await raster(iconSvg(512, 70), "icon-512.png", 512, 512);
-await raster(iconSvg(512, 102), "maskable-icon-512.png", 512, 512);
+function placedMark(x, y, width, height) {
+  return markSvg.replace("<svg ", `<svg x="${x}" y="${y}" width="${width}" height="${height}" `);
+}
+
+const maskableIcon = svgDocument(
+  512,
+  512,
+  `<rect width="512" height="512" fill="${paper}"/>${placedMark(106, 106, 300, 300)}`,
+);
+await raster(maskableIcon, "maskable-icon-512.png", 512, 512);
 
 function socialSvg(title, descriptor, width = 1200, height = 630, country = "NETHERLANDS") {
   return svgDocument(
     width,
     height,
     `<rect width="${width}" height="${height}" fill="${paper}"/>
-     ${embeddedImage(source, 76, 104, 235, 205)}
+     ${placedMark(76, 104, 235, 205)}
      <text x="390" y="225" fill="${ink}" font-family="Inter,Arial,Helvetica,sans-serif" font-size="${title.length > 18 ? 62 : 78}" font-weight="700" letter-spacing="1">${escapeXml(title)}</text>
      <line x1="394" y1="265" x2="1115" y2="265" stroke="#92918E" stroke-width="3"/>
      <text x="394" y="332" fill="${ink}" font-family="Inter,Arial,Helvetica,sans-serif" font-size="30" font-weight="500">${escapeXml(descriptor)}</text>
@@ -131,32 +123,42 @@ for (const [slug, title, descriptor] of dutchPages) {
 }
 await raster(socialSvg("Bear Grid", "Onafhankelijk R&D-adviesbureau", 1200, 600, "NEDERLAND"), "twitter-default-nl.png", 1200, 600);
 
+const zipName = "bear-grid-brand-kit.zip";
+const files = [
+  "README.md",
+  ...logos.flatMap(([name]) => [`${name}.svg`, `${name}.png`]),
+  ...siteAssets.map(([, target]) => target),
+  "favicon.ico",
+  "maskable-icon-512.png",
+  ...pages.map(([slug]) => `og-${slug}.png`),
+  ...dutchPages.map(([slug]) => `og-${slug}-nl.png`),
+  "twitter-default.png",
+  "twitter-default-nl.png",
+  "asset-manifest.json",
+].sort();
 const manifest = {
-  source: "/logos/bear-grid-logo.png",
-  sourceDimensions: "270x236",
-  identity: "Existing approved Bear Grid mark, unchanged",
+  source: "/brand/bear-grid-mark.svg",
+  identity: "Approved Bear Grid shield and wordmark",
   palette: { ink, paper },
-  reviewOnly: true,
-  productionActivationPlan: {
-    organizationLogo: "/brand-assets/bear-grid-logo-mark.png",
-    favicon: "/brand-assets/favicon.ico",
-    svgIcon: "/brand-assets/icon.svg",
-    appleTouchIcon: "/brand-assets/apple-touch-icon.png",
-    manifestIcons: [
-      "/brand-assets/icon-192.png",
-      "/brand-assets/icon-512.png",
-      "/brand-assets/maskable-icon-512.png",
-    ],
-    routeSocialImages: {
-      home: "/brand-assets/og-home.png",
-      expertise: "/brand-assets/og-expertise.png",
-      history: "/brand-assets/og-history.png",
-      investors: "/brand-assets/og-investors.png",
-      contact: "/brand-assets/og-contact.png",
-      default: "/brand-assets/og-default.png",
-      twitter: "/brand-assets/twitter-default.png",
-    },
-  },
-  files: (await fs.readdir(outputDir)).sort(),
+  archive: `/brand-assets/${zipName}`,
+  files,
 };
 await fs.writeFile(path.join(outputDir, "asset-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+
+const zipDir = await fs.mkdtemp(path.join(os.tmpdir(), "bear-grid-kit-"));
+try {
+  await Promise.all(files.map(async (file) => {
+    const copy = path.join(zipDir, file);
+    await fs.copyFile(path.join(outputDir, file), copy);
+    const timestamp = new Date("2000-01-01T00:00:00Z");
+    await fs.utimes(copy, timestamp, timestamp);
+  }));
+  const zipPath = path.join(zipDir, zipName);
+  execFileSync("zip", ["-q", "-X", zipPath, ...files], {
+    cwd: zipDir,
+    env: { ...process.env, TZ: "UTC" },
+  });
+  await fs.copyFile(zipPath, path.join(outputDir, zipName));
+} finally {
+  await fs.rm(zipDir, { recursive: true, force: true });
+}

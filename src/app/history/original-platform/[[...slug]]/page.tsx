@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
       title,
       description: page.description,
       url: new URL(path, baseUrl).toString(),
-      images: [page.heroImage ?? "/og.png"],
+      images: [page.heroImage ?? "/legacy-brand/og.png"],
     },
     twitter: { card: "summary_large_image", title, description: page.description, images: [page.heroImage ?? "/media/bear-grid-system.png"] },
   };

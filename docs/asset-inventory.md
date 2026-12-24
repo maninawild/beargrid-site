@@ -7,7 +7,7 @@ All production media is stored locally. The rebuilt site does not hotlink Wix me
 
 | Asset | Source URL | Local path | Source dimensions | Rendered use | Fit / position | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Bear Grid logo | `https://static.wixstatic.com/media/00f349_349fd2ba9c814b0daeb51bc35c692b03~mv2.png/v1/fill/w_270,h_236...` | `public/logos/bear-grid-logo.png` | 270x236 | Header 135x118 desktop, 54px mobile; footer 52px | Natural ratio | Downloaded |
+| Original platform logo | `https://static.wixstatic.com/media/00f349_349fd2ba9c814b0daeb51bc35c692b03~mv2.png/v1/fill/w_270,h_236...` | `public/legacy-brand/bear-grid-logo.png` | 270x236 | Archived site | Natural ratio | Preserved original |
 | Home hero active slide | `https://static.wixstatic.com/media/nsplsh_696e754b7551694c4c354d~mv2_d_4800_2255_s_2.jpg/v1/fill/w_2560,h_884...` | `public/media/hero-sound-wave.jpg` | 2560x884 | Home hero, 442px high desktop | `object-fit: cover`, center | Downloaded |
 | Home carousel alternate slide | `https://static.wixstatic.com/media/nsplsh_4d4b4c524d654b63744934~mv2_d_3872_2592_s_4_2.jpg/v1/fill/w_2560,h_884...` | `public/media/hero-alternate-field.jpg` | 2560x884 | Source carousel asset inventory | `object-fit: cover`, left in source | Downloaded |
 | Bear Grid system diagram | `https://static.wixstatic.com/media/00f349_afd9e3c37c4f47b4b2f80a7b5897d1c8~mv2.png/v1/fill/w_1280,h_947...` | `public/media/bear-grid-system.png` | 1280x947 | Home intro image, max 695px desktop | Natural ratio | Downloaded |

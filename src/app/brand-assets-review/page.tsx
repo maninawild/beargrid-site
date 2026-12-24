@@ -1,41 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import manifest from "../../../public/brand-assets/asset-manifest.json";
 import styles from "./brand-assets-review.module.css";
 
 export const metadata: Metadata = {
-  title: "Approved Bear Grid Asset Review",
-  description: "Review-only page for technical variants of the existing approved Bear Grid logo.",
+  title: "Bear Grid Brand Kit",
+  description: "Download the approved Bear Grid logos, icons and social preview images.",
   robots: { index: false, follow: false, nocache: true },
 };
 
 const base = "/brand-assets";
-
-const files = [
-  "bear-grid-logo-horizontal.svg",
-  "bear-grid-logo-horizontal.png",
-  "bear-grid-logo-mark.svg",
-  "bear-grid-logo-mark.png",
-  "bear-grid-logo-black.svg",
-  "bear-grid-logo-black.png",
-  "bear-grid-logo-white.svg",
-  "bear-grid-logo-white.png",
-  "favicon.ico",
-  "favicon-16x16.png",
-  "favicon-32x32.png",
-  "icon.svg",
-  "apple-touch-icon.png",
-  "icon-192.png",
-  "icon-512.png",
-  "maskable-icon-512.png",
-  "og-default.png",
-  "og-home.png",
-  "og-expertise.png",
-  "og-history.png",
-  "og-investors.png",
-  "og-contact.png",
-  "twitter-default.png",
-  "asset-manifest.json",
-] as const;
 
 const cards = [
   ["og-default.png", "Default · 1200×630"],
@@ -52,37 +26,36 @@ export default function BrandAssetsReviewPage() {
     <main className={styles.page} lang="en">
       <header className={styles.hero}>
         <p>BEAR GRID / APPROVED ASSET SYSTEM</p>
-        <h1>Existing logo. Production-ready variants.</h1>
+        <h1>Bear Grid brand kit</h1>
         <div>
           <p>
-            Every asset below is derived from the approved 270×236 Bear Grid mark already used by the live website.
-            Its silhouette, geometry and proportions are unchanged.
+            Approved Bear Grid logos in SVG and transparent PNG, with icons and social preview images.
           </p>
-          <strong>Review only · no new asset is active in production.</strong>
+          <a className="outline-button" href={manifest.archive} download>Download the complete kit (ZIP)</a>
         </div>
       </header>
 
       <section className={styles.section}>
         <div className={styles.heading}>
           <p>01 / SOURCE &amp; LOCKUPS</p>
-          <h2>Approved mark and current word treatment</h2>
+          <h2>Approved logo variants</h2>
         </div>
         <div className={styles.sourceGrid}>
           <figure className={styles.checker}>
-            <Image src={`${base}/bear-grid-logo-mark.png`} alt="Existing approved Bear Grid mark on transparency grid" width={270} height={236} />
-            <figcaption>Transparent mark · unchanged geometry · 270×236</figcaption>
+            <Image src={`${base}/bear-grid-logo-mark.png`} alt="Bear Grid shield mark" width={231} height={264} />
+            <figcaption>Standalone mark</figcaption>
           </figure>
           <figure className={styles.light}>
-            <Image src={`${base}/bear-grid-logo-horizontal.png`} alt="Bear Grid horizontal logo on a light background" width={1000} height={236} />
-            <figcaption>Transparent horizontal lockup · 1000×236</figcaption>
+            <Image src={`${base}/bear-grid-logo-horizontal.png`} alt="Bear Grid horizontal logo on a light background" width={468} height={122} />
+            <figcaption>Horizontal logo</figcaption>
           </figure>
           <figure className={styles.dark}>
-            <Image src={`${base}/bear-grid-logo-white.png`} alt="Approved Bear Grid white mark on a dark background" width={270} height={236} />
-            <figcaption>White technical variant · 270×236</figcaption>
+            <Image src={`${base}/bear-grid-logo-stacked-light.png`} alt="Bear Grid stacked logo on a dark background" width={446} height={356} />
+            <figcaption>Stacked logo for dark backgrounds</figcaption>
           </figure>
           <figure className={styles.light}>
-            <Image src={`${base}/bear-grid-logo-black.png`} alt="Approved Bear Grid black mark on a light background" width={270} height={236} />
-            <figcaption>Black technical variant · 270×236</figcaption>
+            <Image src={`${base}/bear-grid-logo-stacked.png`} alt="Bear Grid stacked logo on a light background" width={446} height={356} />
+            <figcaption>Stacked logo for light backgrounds</figcaption>
           </figure>
         </div>
       </section>
@@ -184,7 +157,7 @@ export default function BrandAssetsReviewPage() {
           <h2>Complete technical export set</h2>
         </div>
         <div className={styles.fileGrid}>
-          {files.map((file) => (
+          {manifest.files.map((file) => (
             <a href={`${base}/${file}`} target="_blank" rel="noreferrer" key={file}>
               <span>{file}</span>
               <b>↗</b>

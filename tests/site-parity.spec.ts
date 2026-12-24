@@ -370,7 +370,7 @@ test("major pages provide distinct, answer-first service definitions", async ({ 
     });
   const organization = jsonLd.find((item) => item["@id"] === "https://beargridsolutions.com/#organization");
   expect(organization?.name).toBe("Bear Grid");
-  expect(organization?.logo?.url).toBe("https://beargridsolutions.com/logos/bear-grid-logo.png");
+  expect(organization?.logo?.url).toBe("https://beargridsolutions.com/brand/bear-grid-logo-stacked.svg");
 });
 
 test("history preserves the approved narrative and current actions", async ({ page }) => {
@@ -404,12 +404,12 @@ test("approved brand asset review is noindex, responsive and complete", async ({
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    for (const image of await page.locator("img").all()) {
+    for (const image of await page.locator("main img").all()) {
       await image.scrollIntoViewIfNeeded();
     }
     await page.waitForTimeout(250);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-    expect(await page.locator("img").evaluateAll((images) =>
+    expect(await page.locator("main img").evaluateAll((images) =>
       images.filter((image) => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0).length,
     )).toBe(0);
     expect(errors).toEqual([]);
@@ -423,7 +423,11 @@ test("approved brand asset review is noindex, responsive and complete", async ({
     "favicon.ico", "favicon-16x16.png", "favicon-32x32.png", "icon.svg",
     "apple-touch-icon.png", "icon-192.png", "icon-512.png", "maskable-icon-512.png",
     "og-default.png", "og-home.png", "og-expertise.png", "og-history.png",
-    "og-investors.png", "og-contact.png", "twitter-default.png", "asset-manifest.json",
+    "og-investors.png", "og-contact.png", "twitter-default.png", "asset-manifest.json", "bear-grid-brand-kit.zip",
+    "bear-grid-logo-stacked.svg", "bear-grid-logo-stacked.png",
+    "bear-grid-logo-stacked-light.svg", "bear-grid-logo-stacked-light.png",
+    "bear-grid-logo-horizontal-light.svg", "bear-grid-logo-horizontal-light.png",
+    "bear-grid-wordmark.svg", "bear-grid-wordmark.png",
     "og-default-nl.png", "og-home-nl.png", "og-expertise-nl.png", "og-history-nl.png",
     "og-investors-nl.png", "og-contact-nl.png", "twitter-default-nl.png",
   ];
@@ -434,6 +438,14 @@ test("approved brand asset review is noindex, responsive and complete", async ({
   const source = await (await request.get("/logos/bear-grid-logo.png")).body();
   const approvedMark = await (await request.get("/brand-assets/bear-grid-logo-mark.png")).body();
   expect(approvedMark.equals(source)).toBe(true);
+  const master = await (await request.get("/brand/bear-grid-mark.svg")).text();
+  const packageMark = await (await request.get("/brand-assets/bear-grid-logo-mark.svg")).text();
+  expect(packageMark).toBe(master);
+  const archiveMark = await (await request.get("/legacy-brand/bear-grid-logo.png")).body();
+  expect(archiveMark.equals(approvedMark)).toBe(false);
+  expect(await (await request.get("/history/original-platform")).text()).toContain("%2Flegacy-brand%2Fbear-grid-logo.png");
+  await expect(page.getByRole("link", { name: "Download the complete kit (ZIP)" }))
+    .toHaveAttribute("href", "/brand-assets/bear-grid-brand-kit.zip");
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).not.toContain("/brand-assets-review");

@@ -20,6 +20,12 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Bear Grid logo kit
+
+Share [Bear Grid Brand Kit (ZIP)](public/brand-assets/bear-grid-brand-kit.zip) or [download it from the live site](https://beargridsolutions.com/brand-assets/bear-grid-brand-kit.zip). The approved SVG masters live in `public/brand/`. The shareable exports live in `public/brand-assets/`, and `public/logos/bear-grid-logo.png` is the current transparent symbol.
+
+After changing an approved master, run `node scripts/generate-brand-raster-assets.mjs` followed by `node scripts/generate-approved-brand-assets.mjs`. The artwork in `public/legacy-brand/` is for the original platform archive.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -47,11 +47,8 @@
   line-height: 1.6;
 }
 
-.hero strong {
-  display: block;
+.hero > div > a {
   margin-top: 24px;
-  font-size: 13px;
-  letter-spacing: 0.05em;
 }
 
 .section {

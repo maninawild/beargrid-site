@@ -48,7 +48,7 @@ export function Header() {
     <header className="site-header" id="top">
       <div className="header-inner">
         <Link className="brand" href="/history/original-platform/home" onClick={() => setMobileOpen(false)}>
-          <Image src="/logos/bear-grid-logo.png" alt="Bear Grid logo" width={67} height={59} priority />
+          <Image src="/legacy-brand/bear-grid-logo.png" alt="Bear Grid logo" width={67} height={59} priority />
           <span>BEAR GRID</span>
         </Link>
 
