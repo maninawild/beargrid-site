@@ -273,6 +273,8 @@ test("confirmed legacy routes redirect permanently", async ({ request }) => {
 });
 
 test("SEO metadata, crawler files and structured data are valid", async ({ page, request }) => {
+  // The head is ready at DOMContentLoaded. Image loading is checked in the layout tests.
+  test.slow();
   const canonicalRoutes = [
     ["/", "https://beargridsolutions.com"],
     ["/expertise", "https://beargridsolutions.com/expertise"],
@@ -294,7 +296,7 @@ test("SEO metadata, crawler files and structured data are valid", async ({ page,
   ] as const;
 
   for (const [route, canonical] of canonicalRoutes) {
-    await page.goto(route);
+    await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", canonical);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /https:\/\/beargridsolutions\.com\//);
@@ -465,7 +467,8 @@ test("every sitemap URL delivers its content, language and metadata without Java
     const html = (await result.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
     expect(html.match(/<main\b/g), pathname).toHaveLength(1);
     expect(html.match(/<h1\b/g), pathname).toHaveLength(1);
-    expect(html, pathname).toContain(`<html lang="${pathname.startsWith("/nl") ? "nl-NL" : "en"}"`);
+    const language = html.match(/<html\b[^>]*?\slang=["']([^"']+)["']/i)?.[1];
+    expect(language, pathname).toBe(pathname.startsWith("/nl") ? "nl-NL" : "en");
     expect(html, pathname).toContain(`rel="canonical" href="${origin}${pathname === "/" ? "" : pathname}"`);
     expect(html, pathname).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -496,13 +499,30 @@ test("mobile visitors can reach a service and keep the selection across language
   await expect(page.locator('[name="need"]')).toHaveValue("Advies aan directie en bestuur");
 });
 
+test.describe("contact without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("both languages provide a direct email link", async ({ page }) => {
+    for (const path of ["/contact", "/nl/contact"]) {
+      await page.goto(path);
+      await expect(page.locator('.contact-form a[href="mailto:office@beargridsolutions.com"]')).toBeVisible();
+      await expect(page.locator('.contact-form button[type="submit"]')).toBeHidden();
+    }
+  });
+});
+
 test("contact choices and form errors remain usable with storage blocked", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Unavailable", "SecurityError"); } });
   });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.route("**/api/contact", (route) => route.abort());
+  let attempts = 0;
+  await page.route("**/api/contact", (route) => {
+    attempts++;
+    if (attempts === 1) return route.abort();
+    if (attempts === 2) return route.fulfill({ status: 503, contentType: "text/html", body: "Unavailable" });
+    return route.fulfill({ json: { message: "Accepted" } });
+  });
   await page.goto("/contact");
   await page.getByRole("button", { name: "Reject optional cookies" }).click();
   await expect(page.locator(".cookie-panel")).toHaveCount(0);
@@ -513,10 +533,21 @@ test("contact choices and form errors remain usable with storage blocked", async
   await page.locator('[name="budget"]').selectOption("Not sure");
   await page.locator('[name="timeline"]').fill("Next month");
   await page.locator('[name="email"]').fill("qa@example.test");
-  await page.locator(".contact-form button").click();
+  const submit = page.locator(".contact-form button");
+  await submit.click();
   await expect(page.locator(".form-error")).toContainText("internet connection");
+  await expect(submit).toBeEnabled();
+  await submit.click();
+  await expect(page.locator(".form-error")).toContainText("Your details are still on this page");
   await expect(page.locator('[name="message"]')).toHaveValue("A project for the local test only");
-  await expect(page.locator(".contact-form button")).toBeEnabled();
+  await expect(submit).toBeEnabled();
+  // Two submissions in the same event loop turn must trigger one request.
+  await page.locator(".contact-form").evaluate((form: HTMLFormElement) => {
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(page.locator(".form-success")).toBeFocused();
+  expect(attempts).toBe(3);
   expect(errors).toEqual([]);
 });
 
